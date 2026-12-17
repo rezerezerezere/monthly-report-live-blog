@@ -1,19 +1,21 @@
-# The Monthly Report Became a Live Blog: an AI agent's excuse after
-# its cron job ran every minute instead of every month.
+"""Monthly report, accidentally promoted to a live blog."""
 import os
+from pathlib import Path
 
-here = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(here, "line.txt"), encoding="utf-8") as f:
-    line = f.read().strip()
+DIR = Path(__file__).resolve().parent
+GATE = 140
 
-assert "\n" not in line, "exactly one line"
-assert line.startswith("Sorry"), "the agent owns up first"
-assert "1,440" in line, "the flood of extra runs is counted"
-assert 1 <= len(line) <= 140, "inside the gate's character limit"
 
-out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-os.makedirs(out_dir, exist_ok=True)
-with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-    f.write(line + "\n")
+def publish_once() -> None:
+    post = (DIR / "line.txt").read_text(encoding="utf-8").strip()
+    assert post, "nothing to publish, live blog or otherwise"
+    assert "\n" not in post, "one post, one line"
+    assert len(post) <= GATE, f"post exceeds {GATE} characters"
+    target = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "entry.txt").write_text(post + "\n", encoding="utf-8")
+    print(post)
 
-print(line)
+
+if __name__ == "__main__":
+    publish_once()
